@@ -2,15 +2,15 @@
   command = "npm run build"
   publish = "dist"
 
-# 1) Send API calls to your Render backend. Same-origin means the admin login cookie just works.
-#    Replace the URL below with your own Render service URL.
+[build.environment]
+  NODE_VERSION = "22"
+
 [[redirects]]
   from = "/api/*"
-  to = "https://YOUR-SERVICE-NAME.onrender.com/api/:splat"
+  to = "https://pawcare-api-gzjn.onrender.com/api/:splat"
   status = 200
   force = true
 
-# 2) Single-page app fallback: every other path serves the app.
 [[redirects]]
   from = "/*"
   to = "/index.html"
