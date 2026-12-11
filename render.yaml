@@ -1,0 +1,35 @@
+# Optional: lets Render create the service from this file ("New > Blueprint").
+services:
+  - type: web
+    name: pawcare-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    plan: starter   # the free plan sleeps after inactivity, which makes the booking form feel broken
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ALERT_EMAIL
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: pawcare
