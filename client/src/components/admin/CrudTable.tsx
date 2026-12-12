@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/table';
+import { prepareImage, uploadError } from './prepareImage';
 
 export type FieldDef<T> = {
   key: keyof T & string; label: string;
@@ -20,17 +21,25 @@ export type FieldDef<T> = {
 };
 
 export function ImageInput({ value, onChange }: { value: string; onChange: (url: string) => void }) {
-  const { upload, isUploading } = useUpload();
+  const { upload } = useUpload();
+  const [busy, setBusy] = useState(false);
   return (
-    <div className="flex items-center gap-3">
-      {value ? <img src={value} alt="" className="h-16 w-24 rounded-lg object-cover" /> : <div className="grid h-16 w-24 place-items-center rounded-lg bg-muted text-muted-foreground"><ImagePlus size={18} /></div>}
-      <label className="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted">
-        {isUploading ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin" />Uploading…</span> : value ? 'Replace image' : 'Upload image'}
-        <input type="file" accept="image/*" className="hidden" disabled={isUploading} onChange={async e => {
-          const f = e.target.files?.[0]; if (!f) return;
-          try { onChange((await upload(f)).url); } catch { toast.error('Upload failed. Please try again.'); }
-        }} />
-      </label>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3">
+        {value ? <img src={value} alt="" className="h-16 w-24 rounded-lg object-cover" /> : <div className="grid h-16 w-24 place-items-center rounded-lg bg-muted text-muted-foreground"><ImagePlus size={18} /></div>}
+        <label className="cursor-pointer rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted">
+          {busy ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin" />Uploading…</span> : value ? 'Replace image' : 'Upload image'}
+          <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={async e => {
+            const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+            setBusy(true);
+            try { onChange((await upload(await prepareImage(f))).url); toast.success('Image uploaded — remember to save'); }
+            catch (err) { console.error(err); toast.error(uploadError(err)); }
+            finally { setBusy(false); }
+          }} />
+        </label>
+        {value && <button type="button" onClick={() => onChange('')} className="text-sm text-destructive">Remove</button>}
+      </div>
+      <Input placeholder="…or paste an image link (https://…)" value={value.startsWith('http') ? value : ''} onChange={e => onChange(e.target.value.trim())} />
     </div>
   );
 }
