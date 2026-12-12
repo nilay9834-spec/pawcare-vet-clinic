@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Trash2, UploadCloud, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Trash2, UploadCloud, Loader2, Eye, EyeOff, ImagePlus, Link2 } from 'lucide-react';
+import { Button } from '@/ui/button';
+import { prepareImage, uploadError } from '../../components/admin/prepareImage';
 import { useUpload } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { Input } from '@/ui/input';
@@ -31,10 +33,10 @@ function GalleryAdmin() {
     let ok = 0;
     for (const [k, f] of list.entries()) {
       try {
-        const { url } = await upload(f);
+        const { url } = await upload(await prepareImage(f));
         await saveGalleryImage({ data: { title: f.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '), category: cat, imageUrl: url, published: true, sortOrder: data.length + k } });
         ok++;
-      } catch { toast.error(`Couldn't upload ${f.name}`); }
+      } catch (err) { console.error(err); toast.error(`${f.name}: ${uploadError(err)}`); }
       setBusy(b => b - 1);
     }
     INV.forEach(k => qc.invalidateQueries({ queryKey: k }));
@@ -43,18 +45,38 @@ function GalleryAdmin() {
   return (
     <>
       <PageTitle title="Image Gallery" sub="Upload, categorise, hide or remove photos. Changes appear on the website instantly." />
-      <label onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); onFiles(e.dataTransfer.files); }}
-        className={cn('flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed bg-card p-8 text-center transition', drag ? 'border-primary bg-secondary' : 'border-border')}>
+      <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); onFiles(e.dataTransfer.files); }}
+        className={cn('flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed bg-card p-8 text-center transition', drag ? 'border-primary bg-secondary' : 'border-border')}>
         {busy ? <Loader2 className="animate-spin text-primary" size={32} /> : <UploadCloud className="text-primary" size={32} />}
-        <p className="font-medium">{busy ? `Uploading ${busy} image${busy > 1 ? 's' : ''}…` : 'Drop images here or click to browse'}</p>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground" onClick={e => e.preventDefault()}>Add to category
+        <p className="font-medium">{busy ? `Uploading ${busy} image${busy > 1 ? 's' : ''}…` : 'Drag photos here, or use the button below'}</p>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">Category
           <Select value={cat} onValueChange={setCat}><SelectTrigger className="w-36"><SelectValue /></SelectTrigger><SelectContent>{GALLERY_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
         </div>
-        <input type="file" accept="image/*" multiple className="hidden" disabled={!!busy} onChange={e => { onFiles(e.target.files); e.target.value = ''; }} />
-      </label>
+        <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow transition hover:opacity-90', busy && 'pointer-events-none opacity-60')}>
+          <ImagePlus size={18} />Upload images
+          <input type="file" accept="image/*" multiple className="hidden" disabled={!!busy} onChange={e => { onFiles(e.target.files); e.target.value = ''; }} />
+        </label>
+        <LinkAdd cat={cat} count={data.length} />
+      </div>
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">{data.map(g => <Tile key={g.id} g={g} />)}</div>
       {!data.length && <p className="mt-10 text-center text-muted-foreground">No images yet.</p>}
     </>
+  );
+}
+
+function LinkAdd({ cat, count }: { cat: string; count: number }) {
+  const qc = useQueryClient();
+  const [url, setUrl] = useState('');
+  const add = useMutation({
+    mutationFn: () => saveGalleryImage({ data: { title: `${cat} photo`, category: cat, imageUrl: url.trim(), published: true, sortOrder: count } }),
+    onSuccess: () => { setUrl(''); INV.forEach(k => qc.invalidateQueries({ queryKey: k })); toast.success('Image added'); },
+    onError: e => toast.error(e.message),
+  });
+  return (
+    <form onSubmit={e => { e.preventDefault(); if (url.trim()) add.mutate(); }} className="flex w-full max-w-md gap-2">
+      <Input placeholder="…or paste an image link (https://…)" value={url} onChange={e => setUrl(e.target.value)} />
+      <Button type="submit" variant="outline" disabled={!url.trim() || add.isPending}><Link2 className="mr-1 h-4 w-4" />Add</Button>
+    </form>
   );
 }
 
