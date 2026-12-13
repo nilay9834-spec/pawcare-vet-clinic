@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { v2 as cloudinary } from 'cloudinary';
 import {
-  Customer, Pet, Appointment, Notification, Service, GalleryImage, Faq, Testimonial, Holiday, Staff, SiteSettings,
+  Customer, Pet, Appointment, Notification, Service, GalleryImage, Faq, Testimonial, Holiday, Staff, SiteSettings, TimeSlot,
 } from './models.js';
 import { HttpError, requireStaff, checkCredentials, startSession, endSession, currentAdmin } from './auth.js';
 import { DEFAULT_SETTINGS, SETTING_KEYS } from './defaults.js';
@@ -31,21 +31,21 @@ async function notify(message, type, appointment) {
 }
 
 /** Finds (or creates) the customer by phone and their pet by name. Used for website bookings and staff-created ones. */
-async function linkCustomerAndPet({ ownerName, phone, email, petName, petType }) {
+async function linkCustomerAndPet({ ownerName, phone, email, petName, petType, petBreed }) {
   const customer = await Customer.findOneAndUpdate(
     { phone },
     { $setOnInsert: clean({ name: ownerName, phone, email: email || undefined }) },
     { upsert: true, new: true },
   );
   let pet = await Pet.findOne({ owner: customer._id, name: petName });
-  if (!pet) pet = await Pet.create({ name: petName, species: petType || 'Dog', owner: customer._id });
+  if (!pet) pet = await Pet.create(clean({ name: petName, species: petType || 'Dog', breed: petBreed || undefined, owner: customer._id }));
   return { customer, pet };
 }
 
 /* ---------- mappers (same shapes the website already expects) ---------- */
 
 const toAppt = (r) => ({
-  id: sid(r._id), ownerName: r.ownerName ?? '', phone: r.phone ?? '', email: r.email ?? '', petName: r.petName ?? '', petType: r.petType ?? '',
+  id: sid(r._id), ownerName: r.ownerName ?? '', phone: r.phone ?? '', email: r.email ?? '', petName: r.petName ?? '', petType: r.petType ?? '', petBreed: r.petBreed ?? '', timeSlot: r.timeSlot ?? '',
   service: r.service ?? '', preferredDate: iso(r.preferredDate), message: r.message ?? '', status: r.status ?? 'Pending',
   submittedAt: iso(r.submittedAt), adminNotes: r.adminNotes ?? '', customerId: r.customer ? sid(r.customer) : null,
 });
@@ -95,13 +95,15 @@ P.getSiteContent = {
   access: 'public',
   async run() {
     const today = new Date().toISOString().slice(0, 10);
-    const [settings, services, gallery, faqs, reviews, holidays] = await Promise.all([
+    const [settings, services, gallery, faqs, reviews, holidays, slots, booked] = await Promise.all([
       SiteSettings.findOne({ label: 'Main' }).lean(),
       Service.find({ published: true }).sort(bySort).limit(200).lean(),
       GalleryImage.find({ published: true }).sort(bySort).limit(200).lean(),
       Faq.find({ published: true }).sort(bySort).limit(100).lean(),
       Testimonial.find({ published: true }).sort({ _id: 1 }).limit(50).lean(),
       Holiday.find({ date: { $gte: today } }).sort({ date: 1 }).limit(50).lean(),
+      TimeSlot.find({ active: true }).sort({ sortOrder: 1 }).limit(100).lean(),
+      Appointment.find({ status: 'Approved', preferredDate: { $gte: new Date() } }).select('preferredDate').limit(500).lean(),
     ]);
     const s = { ...DEFAULT_SETTINGS };
     if (settings) for (const k of SETTING_KEYS) { const v = settings[k]; if (v !== undefined && v !== null && v !== '') s[k] = v; }
@@ -112,6 +114,8 @@ P.getSiteContent = {
       faqs: faqs.map((r) => ({ id: sid(r._id), q: r.question ?? '', a: r.answer ?? '' })),
       reviews: reviews.map((r) => ({ id: sid(r._id), name: r.reviewerName ?? '', when: r.reviewDateLabel ?? '', text: r.review ?? '', rating: r.rating ?? 5 })),
       holidays: holidays.map((h) => ({ date: h.date ?? '', reason: h.reason ?? '' })),
+      slots: slots.map((r) => ({ id: sid(r._id), label: r.label ?? '', startTime: r.startTime ?? '' })),
+      taken: booked.map((b) => iso(b.preferredDate)),
     };
   },
 };
@@ -123,22 +127,28 @@ P.requestAppointment = {
     phone: z.string().trim().regex(/^[+\d\s-]{10,15}$/),
     email: z.union([z.literal(''), z.email()]),
     petName: z.string().trim().min(1).max(200),
-    petType: z.enum(['Dog', 'Cat', 'Bird', 'Rabbit', 'Other']),
+    petType: z.string().trim().min(1).max(40),
+    petBreed: z.string().trim().max(100).optional(),
     service: z.string().min(1).max(200),
+    timeSlot: z.string().min(1).max(60),
     preferredDate: z.string().min(1),
     message: z.string().max(1000).optional(),
   }),
   async run(data) {
     const when = new Date(data.preferredDate);
     if (Number.isNaN(when.getTime())) throw new HttpError(400, 'Pick a valid date and time', 'BAD_REQUEST');
+    if (await Appointment.exists({ status: 'Approved', preferredDate: when })) {
+      throw new HttpError(409, 'That time slot has just been taken. Please pick another one.', 'SLOT_TAKEN');
+    }
     const phone = normPhone(data.phone);
     const { customer, pet } = await linkCustomerAndPet({ ...data, phone });
     const appt = await Appointment.create({
-      ...clean({ ...data, phone, email: data.email || undefined }), preferredDate: when, status: 'Pending', customer: customer._id, pet: pet._id,
+      ...clean({ ...data, phone, email: data.email || undefined, petBreed: data.petBreed || undefined }),
+      preferredDate: when, status: 'Pending', customer: customer._id, pet: pet._id,
     });
-    await notify(`New request: ${data.petName} (${data.petType}) for ${data.service} from ${data.ownerName}`, 'New', appt._id);
+    await notify(`New request: ${data.petName} (${data.petType}) for ${data.service} at ${data.timeSlot} from ${data.ownerName}`, 'New', appt._id);
     emailNewRequest({ ...data, phone, preferredDate: when }).catch((e) => console.error('mail', e.message)); // not awaited: the visitor never waits for email
-    return { ok: true };
+    return { id: sid(appt._id) };
   },
 };
 
@@ -211,7 +221,13 @@ P.updateAppointment = {
     if (!a) throw new HttpError(404, 'Appointment not found', 'NOT_FOUND');
     const before = { status: a.status, when: iso(a.preferredDate) };
     if (d.status) a.status = d.status;
-    if (d.preferredDate) a.preferredDate = new Date(d.preferredDate);
+    if (d.preferredDate) {
+      a.preferredDate = new Date(d.preferredDate);
+      if (iso(a.preferredDate) !== before.when) a.timeSlot = ''; // a hand-picked time replaces the booked slot label
+    }
+    if (a.status === 'Approved' && (await Appointment.exists({ _id: { $ne: a._id }, status: 'Approved', preferredDate: a.preferredDate }))) {
+      throw new HttpError(409, 'Another appointment is already approved for this time.', 'SLOT_TAKEN');
+    }
     if (d.adminNotes !== undefined) a.adminNotes = d.adminNotes;
     await a.save();
     const who = `${a.petName ?? 'Pet'} (${a.ownerName ?? ''})`;
@@ -486,6 +502,31 @@ P.deleteStaff = {
     return remove(Staff, d);
   },
 };
+
+/* ----- booking time slots (one hour each) ----- */
+
+const slotLabel = (hhmm) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  const f = (x) => `${((x + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${x % 24 < 12 ? 'AM' : 'PM'}`;
+  return `${f(h)} – ${f(h + 1)}`;
+};
+P.listSlots = {
+  access: 'staff',
+  async run() {
+    const rows = await TimeSlot.find().sort({ sortOrder: 1 }).limit(200).lean();
+    return rows.map((r) => ({ id: sid(r._id), label: r.label ?? '', startTime: r.startTime ?? '', sortOrder: r.sortOrder ?? 0, active: Boolean(r.active) }));
+  },
+};
+P.saveSlot = {
+  access: 'staff',
+  input: z.object({ id: z.string().optional(), startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Pick a start time'), active: z.boolean() }),
+  async run(d) {
+    const [h, m] = d.startTime.split(':').map(Number);
+    await upsert(TimeSlot, { id: d.id, startTime: d.startTime, label: slotLabel(d.startTime), sortOrder: h * 60 + m, active: d.active });
+    return { ok: true };
+  },
+};
+P.deleteSlot = { access: 'staff', input: idOnly, run: (d) => remove(TimeSlot, d) };
 
 /* ----- image uploads (signed, so only a signed-in admin can upload to your Cloudinary) ----- */
 

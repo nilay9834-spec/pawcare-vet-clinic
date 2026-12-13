@@ -24,6 +24,7 @@ export const Route = createFileRoute('/admin/content')({
 
 type K = keyof SiteSettings;
 const GROUPS: { title: string; fields: [K, string, 'text' | 'textarea' | 'image' | 'number'][] }[] = [
+  { title: 'Logo & brand name', fields: [['brandName', 'Brand name (wordmark next to the logo)', 'text'], ['brandTagline', 'Small line under the name', 'text'], ['logoUrl', 'Logo image (square works best)', 'image']] },
   { title: 'Homepage hero', fields: [['heroHeadline', 'Headline', 'text'], ['heroSubtext', 'Supporting text', 'textarea'], ['heroImage', 'Hero photo', 'image']] },
   { title: 'Doctor profile', fields: [['doctorName', 'Name', 'text'], ['doctorQualifications', 'Qualifications', 'text'], ['doctorExperience', 'Experience', 'text'], ['doctorSpecialisation', 'Specialisations (comma separated)', 'text'], ['doctorAvailability', 'Availability', 'text'], ['doctorBio', 'Biography', 'textarea'], ['doctorPhoto', 'Photo', 'image']] },
   { title: 'Contact & hours', fields: [['phone', 'Phone', 'text'], ['whatsAppNumber', 'WhatsApp number (with country code, e.g. 919826012345)', 'text'], ['email', 'Email', 'text'], ['address', 'Address', 'textarea'], ['openingHours', 'Opening hours', 'text'], ['mapQuery', 'Google Maps search (clinic name + area)', 'text']] },

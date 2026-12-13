@@ -6,10 +6,11 @@ import { DEFAULT_SETTINGS } from './defaults.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function whenText(date) {
+function whenText(date, slot) {
   const d = new Date(date);
   const opts = { timeZone: 'Asia/Kolkata' };
   const day = d.toLocaleDateString('en-IN', { ...opts, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  if (slot) return `${day}, ${slot}`;
   const time = d.toLocaleTimeString('en-IN', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true });
   return time === '12:00 am' ? day : `${day}, ${time}`; // the date-only picker stores midnight
 }
@@ -46,7 +47,7 @@ const wrap = (title, body) =>
 export async function emailNewRequest(a) {
   if (!process.env.RESEND_API_KEY) return;
   const c = await clinic();
-  const details = `<table>${row('Owner', a.ownerName)}${row('Phone', a.phone)}${row('Pet', `${a.petName} (${a.petType})`)}${row('Service', a.service)}${row('Preferred', whenText(a.preferredDate))}${a.message ? row('Message', a.message) : ''}</table>`;
+  const details = `<table>${row('Owner', a.ownerName)}${row('Phone', a.phone)}${row('Pet', `${a.petName} (${a.petType}${a.petBreed ? `, ${a.petBreed}` : ''})`)}${row('Service', a.service)}${row('Preferred', whenText(a.preferredDate, a.timeSlot))}${a.message ? row('Message', a.message) : ''}</table>`;
 
   await send({
     to: process.env.ALERT_EMAIL || process.env.ADMIN_EMAIL,
@@ -69,8 +70,8 @@ export async function emailStatusChange(a, kind) {
   if (!process.env.RESEND_API_KEY || !a.email) return;
   const c = await clinic();
   const copy = {
-    Approved: ['Appointment confirmed', `Your appointment is confirmed for <b>${esc(whenText(a.preferredDate))}</b>.`],
-    Rescheduled: ['Appointment time changed', `Your appointment has been moved to <b>${esc(whenText(a.preferredDate))}</b>.`],
+    Approved: ['Appointment confirmed', `Your appointment is confirmed for <b>${esc(whenText(a.preferredDate, a.timeSlot))}</b>.`],
+    Rescheduled: ['Appointment time changed', `Your appointment has been moved to <b>${esc(whenText(a.preferredDate, a.timeSlot))}</b>.`],
     Rejected: ['Request update', 'Sorry, we could not take this booking. Please call us to find another time.'],
     Cancelled: ['Appointment cancelled', 'Your appointment has been cancelled. Please call us to rebook.'],
   }[kind];

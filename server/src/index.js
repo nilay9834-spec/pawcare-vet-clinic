@@ -7,7 +7,7 @@ import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { procedures } from './rpc.js';
 import { HttpError, requireStaff } from './auth.js';
-import { seedIfEmpty } from './seed.js';
+import { seedIfEmpty, seedSlotsOnce } from './seed.js';
 
 const { MONGODB_URI, PORT = 4000, CLIENT_ORIGIN, NODE_ENV } = process.env;
 for (const key of ['MONGODB_URI', 'SESSION_SECRET', 'ADMIN_EMAIL', 'ADMIN_PASSWORD']) {
@@ -55,5 +55,8 @@ try {
   console.error('Could not connect to MongoDB:', e.message);
   process.exit(1);
 }
-if (process.env.AUTO_SEED !== 'false') await seedIfEmpty().catch((e) => console.error('Starter content not added:', e.message));
+if (process.env.AUTO_SEED !== 'false') {
+  await seedIfEmpty().catch((e) => console.error('Starter content not added:', e.message));
+  await seedSlotsOnce().catch((e) => console.error('Default time slots not added:', e.message));
+}
 app.listen(PORT, () => console.log(`PawCare API listening on :${PORT} (${NODE_ENV || 'development'})`));

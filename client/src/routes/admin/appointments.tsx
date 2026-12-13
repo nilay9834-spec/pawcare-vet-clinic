@@ -59,7 +59,7 @@ function Row({ a }: { a: Appt }) {
     <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{a.petName} <span className="font-normal text-muted-foreground">({a.petType})</span></p><StatusBadge s={a.status} /></div>
-        <p className="mt-1 text-sm">{a.service} · <b>{fmtDate(a.preferredDate)}</b></p>
+        <p className="mt-1 text-sm">{a.service} · <b>{fmtDate(a.preferredDate)}</b>{a.timeSlot && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs">{a.timeSlot}</span>}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {a.customerId ? <Link to="/admin/customers/$id" params={{ id: a.customerId }} className="underline-offset-2 hover:underline">{a.ownerName}</Link> : a.ownerName} · <a href={`tel:${a.phone}`} className="inline-flex items-center gap-1"><Phone size={12} />{a.phone}</a>
         </p>

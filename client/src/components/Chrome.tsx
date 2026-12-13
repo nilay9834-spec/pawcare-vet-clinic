@@ -3,17 +3,26 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Phone, MessageCircle, ArrowUpRight, Instagram, Facebook, MapPin, Clock, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSite } from '../lib/site';
+import { LogoMark } from './Logo';
 import { telHref, waHref, mapLink, mapEmbed } from '../lib/site-types';
 
 export const NAV = [['Services', 'services'], ['Doctor', 'doctor'], ['Pricing', 'prices'], ['Gallery', 'gallery'], ['Reviews', 'reviews'], ['FAQ', 'faq'], ['Visit', 'contact']] as const;
 
 export function Wordmark({ light }: { light?: boolean }) {
+  const { settings: s } = useSite();
+  const name = s.brandName || 'PawCare';
+  // "PawCare" keeps its two-tone look: plain "Paw" and italic gold "care".
+  const split = /care$/i.test(name) && name.length > 4;
   return (
-    <a href="#top" className="flex items-center gap-3" aria-label={`$PawCare home`}>
-      <span className={cn('grid h-10 w-10 place-items-center rounded-full border font-display text-lg italic', light ? 'border-gold/60 text-gold' : 'border-primary/30 text-primary')}>P</span>
-      <span className="leading-none">
-        <span className={cn('font-display block text-xl', light ? 'text-background' : 'text-forest-deep')}>Paw<i className="text-gold">care</i></span>
-        <span className={cn('mt-1 block text-[9px] uppercase tracking-[0.28em]', light ? 'text-background/60' : 'text-muted-foreground')}>Veterinary Clinic · Indore</span>
+    <a href="#top" className="flex min-w-0 items-center gap-3" aria-label={`${name} home`}>
+      {s.logoUrl
+        ? <img src={s.logoUrl} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm" />
+        : <LogoMark className="h-11 w-11 shrink-0" />}
+      <span className="min-w-0 leading-none">
+        <span className={cn('font-display block truncate text-xl', light ? 'text-background' : 'text-forest-deep')}>
+          {split ? <>{name.slice(0, -4)}<i className="text-gold">{name.slice(-4)}</i></> : name}
+        </span>
+        <span className={cn('mt-1 block truncate text-[9px] uppercase tracking-[0.28em]', light ? 'text-background/60' : 'text-muted-foreground')}>{s.brandTagline}</span>
       </span>
     </a>
   );
@@ -74,7 +83,7 @@ export function Header() {
 export function FloatingActions() {
   const { settings: s } = useSite();
   return (
-    <div className="fixed bottom-5 right-4 z-40 flex flex-col gap-3">
+    <div className="fixed bottom-20 right-4 z-40 flex flex-col gap-3">
       <a href={waHref(s.whatsAppNumber)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-105"><MessageCircle /></a>
       <a href={telHref(s.phone)} aria-label="Call the clinic" className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-xl transition hover:scale-105 md:hidden"><Phone /></a>
     </div>

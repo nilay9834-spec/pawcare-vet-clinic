@@ -5,5 +5,6 @@ export const DEFAULT_SETTINGS = {
   doctorBio: '', doctorPhoto: '', doctorAvailability: '',
   phone: '', whatsAppNumber: '', email: '', address: '', openingHours: '', mapQuery: 'Indore',
   googleRating: 0, googleReviewCount: 0, googleReviewsUrl: '', instagramUrl: '', facebookUrl: '',
+  logoUrl: '', brandName: 'PawCare', brandTagline: 'Veterinary Clinic · Indore',
 };
 export const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);

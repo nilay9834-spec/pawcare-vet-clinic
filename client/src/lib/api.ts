@@ -34,6 +34,7 @@ const rpc = <T, D = void>(name: string) => (arg?: In<D>) => call<T>(name, arg?.d
 export type Appt = {
   id: string; ownerName: string; phone: string; email: string; petName: string; petType: string; service: string;
   preferredDate: string; message: string; status: string; submittedAt: string; adminNotes: string; customerId: string | null;
+  timeSlot: string; petBreed: string;
 };
 export type Service = { id: string; title: string; category: string; description: string; price: number; priceLabel: string; imageUrl: string; featured: boolean };
 export type AdminService = Service & { published: boolean; sortOrder: number };
@@ -44,6 +45,9 @@ export type SiteContent = {
   faqs: { id: string; q: string; a: string }[];
   reviews: { id: string; name: string; when: string; text: string; rating: number }[];
   holidays: { date: string; reason: string }[];
+  slots: { id: string; label: string; startTime: string }[];
+  /** Start times (ISO) already approved for another visit, so they can be greyed out. */
+  taken: string[];
 };
 type Customer = { id: string; name: string; phone: string; email: string; address: string; notes: string; createdAt: string; petCount: number; visitCount: number };
 type Pet = { id: string; name: string; species: string; breed: string; age: string; sex: string; weightKg: number | null; medicalNotes: string; ownerId: string };
@@ -55,14 +59,16 @@ export const appointmentSchema = z.object({
   phone: z.string().trim().regex(/^[+\d\s-]{10,15}$/, { error: 'Enter a valid phone number' }),
   email: z.union([z.literal(''), z.email({ error: 'Enter a valid email' })]),
   petName: z.string().trim().min(1, { error: "Enter your pet's name" }),
-  petType: z.enum(['Dog', 'Cat', 'Bird', 'Rabbit', 'Other']),
+  petType: z.string().min(1, { error: 'Select your pet' }).max(40),
+  petBreed: z.string().max(100).optional(),
+  timeSlot: z.string().min(1, { error: 'Pick a time slot' }).max(60),
   service: z.string().min(1, { error: 'Pick a service' }),
-  preferredDate: z.string().min(1, { error: 'Pick a date and time' }),
+  preferredDate: z.string().min(1, { error: 'Pick a date' }),
   message: z.string().max(1000).optional(),
 });
 
 export const getSiteContent = () => call<SiteContent>('getSiteContent');
-export const requestAppointment = rpc<{ ok: boolean }, z.infer<typeof appointmentSchema>>('requestAppointment');
+export const requestAppointment = rpc<{ id: string }, z.infer<typeof appointmentSchema>>('requestAppointment');
 
 /* ---------- admin: session ---------- */
 
@@ -126,6 +132,11 @@ export const deleteFaq = rpc<unknown, Id>('deleteFaq');
 export const adminListTestimonials = rpc<{ id: string; reviewerName: string; review: string; rating: number; reviewDateLabel: string; published: boolean }[]>('adminListTestimonials');
 export const saveTestimonial = rpc<unknown, { id?: string; reviewerName: string; review: string; rating: number; reviewDateLabel?: string; published: boolean }>('saveTestimonial');
 export const deleteTestimonial = rpc<unknown, Id>('deleteTestimonial');
+
+type Slot = { id: string; label: string; startTime: string; sortOrder: number; active: boolean };
+export const listSlots = rpc<Slot[]>('listSlots');
+export const saveSlot = rpc<unknown, { id?: string; startTime: string; active: boolean }>('saveSlot');
+export const deleteSlot = rpc<unknown, Id>('deleteSlot');
 
 export const saveSiteSettings = rpc<unknown, Record<string, string | number>>('saveSiteSettings');
 

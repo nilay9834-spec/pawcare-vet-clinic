@@ -19,13 +19,18 @@ export const Pet = model('Pet', new Schema({
 
 export const Appointment = model('Appointment', new Schema({
   ownerName: String, phone: String, email: String,
-  petName: String, petType: String, service: String,
+  petName: String, petType: String, petBreed: String, service: String, timeSlot: String,
   preferredDate: { type: Date, index: true },
   message: String, adminNotes: String,
   status: { type: String, enum: ['Pending', 'Approved', 'Rejected', 'Cancelled', 'Completed'], default: 'Pending', index: true },
   customer: { ...ref('Customer'), index: true },
   pet: ref('Pet'),
   submittedAt: { type: Date, default: Date.now },
+}, opts));
+
+export const TimeSlot = model('TimeSlot', new Schema({
+  label: String, startTime: { type: String, required: true }, // 'HH:MM', 24-hour
+  sortOrder: { type: Number, default: 0 }, active: { type: Boolean, default: true },
 }, opts));
 
 export const Notification = model('Notification', new Schema({

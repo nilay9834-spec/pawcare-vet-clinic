@@ -3,7 +3,7 @@
 // (set AUTO_SEED=false to turn that off). Everything can be edited later in the admin panel.
 import mongoose from 'mongoose';
 import { pathToFileURL } from 'node:url';
-import { Service, GalleryImage, Faq, SiteSettings } from './models.js';
+import { Service, GalleryImage, Faq, SiteSettings, TimeSlot } from './models.js';
 import { DEFAULT_SETTINGS } from './defaults.js';
 
 // Demo pictures from the original site. They are hosted by Fillout (the service Zite used), so they show up
@@ -65,9 +65,25 @@ export async function seedIfEmpty() {
   return true;
 }
 
+/** Adds hourly slots 10 AM - 8 PM once, so the booking form works straight away. Change them in Settings > Time slots. */
+export async function seedSlotsOnce() {
+  const settings = await SiteSettings.findOne({ label: 'Main' });
+  if (!settings || settings.get('slotsSeeded')) return;
+  if (!(await TimeSlot.countDocuments())) {
+    const f = (x) => `${((x + 11) % 12) + 1}:00 ${x < 12 ? 'AM' : 'PM'}`;
+    await TimeSlot.insertMany(Array.from({ length: 10 }, (_, i) => {
+      const h = 10 + i;
+      return { startTime: `${String(h).padStart(2, '0')}:00`, label: `${f(h)} – ${f(h + 1)}`, sortOrder: h * 60, active: true };
+    }));
+    console.log('Added default booking time slots');
+  }
+  await SiteSettings.updateOne({ label: 'Main' }, { $set: { slotsSeeded: true } });
+}
+
 // `npm run seed` still works for running it by hand.
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log((await seedIfEmpty()) ? 'Seed finished.' : 'Database already set up, nothing added.');
+  await seedSlotsOnce();
   await mongoose.disconnect();
 }
