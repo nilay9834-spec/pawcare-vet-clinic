@@ -30,7 +30,7 @@ export function Location() {
         <Reveal className="grid overflow-hidden rounded-[2rem] bg-forest-deep text-background lg:grid-cols-5">
           <div className="p-8 md:p-12 lg:col-span-2">
             <p className="eyebrow flex items-center gap-3 text-coral"><span className="h-px w-8 bg-coral" />Visit the clinic</p>
-            <h2 className="font-display mt-5 text-4xl md:text-5xl">Vijay Nagar, <em className="text-coral">Indore.</em></h2>
+            <h2 className="font-display mt-5 text-4xl md:text-5xl">Sudama Nagar, <em className="text-coral">Indore.</em></h2>
             <ul className="mt-8 space-y-5 text-background/80">
               <li className="flex gap-4"><MapPin size={18} className="mt-1 shrink-0 text-coral" />{s.address}</li>
               <li className="flex gap-4"><Clock size={18} className="mt-1 shrink-0 text-coral" />{s.openingHours}</li>
