@@ -74,7 +74,7 @@ function Card({ s, onEdit }: { s: S; onEdit: () => void }) {
       {s.imageUrl && <img src={s.imageUrl} alt="" className="aspect-[16/7] w-full object-cover" />}
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-2">
-          <div><p className="font-medium">{s.title} {s.featured && <Star size={13} className="inline text-gold" fill="currentColor" />}</p><p className="text-sm text-muted-foreground">Shows as <b className="text-foreground">{priceText({ price: Number(price) || 0, priceLabel: label })}</b></p></div>
+          <div><p className="font-medium">{s.title} {s.featured && <Star size={13} className="inline text-coral" fill="currentColor" />}</p><p className="text-sm text-muted-foreground">Shows as <b className="text-foreground">{priceText({ price: Number(price) || 0, priceLabel: label })}</b></p></div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">Live<Switch checked={s.published} disabled={save.isPending} onCheckedChange={v => save.mutate({ ...s, published: v })} /></label>
         </div>
         <div className="flex gap-2">

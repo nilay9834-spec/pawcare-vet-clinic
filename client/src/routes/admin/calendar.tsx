@@ -33,7 +33,7 @@ function CalendarPage() {
   const forDay = (day: Date) => active.filter(a => isSameDay(new Date(a.preferredDate), day)).sort((a, b) => a.preferredDate.localeCompare(b.preferredDate));
   return (
     <>
-      <PageTitle title="Calendar" sub="Mon–Sat 10am–8pm · Sun 10am–1pm. Holidays shown in gold.">
+      <PageTitle title="Calendar" sub="Mon–Sat 10am–8pm · Sun 10am–1pm. Holidays shown in coral.">
         <Tabs value={view} onValueChange={v => setView(v as View)}><TabsList><TabsTrigger value="day">Day</TabsTrigger><TabsTrigger value="week">Week</TabsTrigger><TabsTrigger value="month">Month</TabsTrigger></TabsList></Tabs>
       </PageTitle>
       <div className="mb-4 flex items-center gap-2">
@@ -49,7 +49,7 @@ function CalendarPage() {
             {days.map(day => {
               const h = holidayOf(day); const items = forDay(day);
               return (
-                <button key={day.toISOString()} onClick={() => { setD(day); setView('day'); }} className={cn('border-b border-r border-border p-2 text-left align-top transition hover:bg-muted/50', view === 'week' ? 'min-h-64' : 'min-h-28', view === 'month' && !isSameMonth(day, d) && 'opacity-40', h && 'bg-gold/15')}>
+                <button key={day.toISOString()} onClick={() => { setD(day); setView('day'); }} className={cn('border-b border-r border-border p-2 text-left align-top transition hover:bg-muted/50', view === 'week' ? 'min-h-64' : 'min-h-28', view === 'month' && !isSameMonth(day, d) && 'opacity-40', h && 'bg-coral/15')}>
                   <span className={cn('inline-grid h-7 w-7 place-items-center rounded-full text-sm', isSameDay(day, new Date()) && 'bg-primary text-primary-foreground')}>{format(day, 'd')}</span>
                   {h && <p className="mt-1 truncate text-xs text-forest-deep">🏖 {h.reason || 'Holiday'}</p>}
                   <div className="mt-1 space-y-1">

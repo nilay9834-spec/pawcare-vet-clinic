@@ -14,7 +14,10 @@ const tailwindConfig: Config = {
         mono: ['var(--font-mono)', ...defaultTheme.fontFamily.mono],
       },
       colors: {
-        gold: 'hsl(var(--gold))',
+        coral: 'hsl(var(--coral))',
+        mint: 'hsl(var(--mint))',
+        peach: 'hsl(var(--peach))',
+        sage: 'hsl(var(--sage))',
         'forest-deep': 'hsl(var(--forest-deep))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

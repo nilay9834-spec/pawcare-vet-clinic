@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Microscope, PawPrint, Scissors, Stethoscope, Syringe } from 'lucide-react';
 
 /** Line icons drawn for this site, one per species. They inherit the text colour. */
 const PATHS: Record<string, ReactNode> = {
@@ -21,4 +22,20 @@ export function SpeciesIcon({ name, className }: { name: string; className?: str
       {PATHS[name] ?? PATHS.Other}
     </svg>
   );
+}
+
+/** One icon per service category: lucide for the common ones, two drawn here. */
+export function ServiceIcon({ category, className }: { category: string; className?: string }) {
+  const svg = (paths: ReactNode) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>{paths}</svg>
+  );
+  switch (category) {
+    case 'Consultation': return <Stethoscope className={className} strokeWidth={1.6} aria-hidden />;
+    case 'Preventive': return <Syringe className={className} strokeWidth={1.6} aria-hidden />;
+    case 'Grooming': return <Scissors className={className} strokeWidth={1.6} aria-hidden />;
+    case 'Diagnostics': return <Microscope className={className} strokeWidth={1.6} aria-hidden />;
+    case 'Dental': return svg(<><path d="M7.6 4.6c-2.3 0-3.6 1.8-3.6 3.9 0 1.8.6 3.1 1.3 4.8.7 1.8.8 4.1 1.5 6 .4 1.1 1.6 1.1 2 0 .5-1.4.6-3.1 1.3-4 .5-.6 1-.6 1.5 0 .7.9.8 2.6 1.3 4 .4 1.1 1.6 1.1 2 0 .7-1.9.8-4.2 1.5-6 .7-1.7 1.3-3 1.3-4.8 0-2.1-1.3-3.9-3.6-3.9-1.3 0-2.2.5-3.3.5s-2-.5-3.3-.5z"/></>);
+    case 'Surgery': return svg(<><path d="M9.4 4h5.2v5.4H20v5.2h-5.4V20H9.4v-5.4H4V9.4h5.4z"/></>);
+    default: return <PawPrint className={className} strokeWidth={1.6} aria-hidden />;
+  }
 }

@@ -29,7 +29,7 @@ function Dashboard() {
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {([['/admin/appointments', 'Manage appointments', CalendarCheck], ['/admin/services', 'Edit prices', Tags], ['/admin/gallery', 'Upload images', Images]] as const).map(([to, l, I]) => (
-          <Link key={to} to={to} className="flex items-center justify-between rounded-2xl bg-forest-deep p-4 text-background transition hover:opacity-90"><span className="flex items-center gap-3"><I size={18} className="text-gold" />{l}</span><ArrowRight size={16} /></Link>
+          <Link key={to} to={to} className="flex items-center justify-between rounded-2xl bg-forest-deep p-4 text-background transition hover:opacity-90"><span className="flex items-center gap-3"><I size={18} className="text-coral" />{l}</span><ArrowRight size={16} /></Link>
         ))}
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">

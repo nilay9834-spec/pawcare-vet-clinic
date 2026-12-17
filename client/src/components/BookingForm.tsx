@@ -51,8 +51,8 @@ function StepOwner({ v, set, errors }: { v: V; set: (p: Partial<V>) => void; err
             const on = v.petType === name;
             return (
               <button type="button" key={name} aria-pressed={on} onClick={() => set({ petType: name })}
-                className={cn('group flex flex-col items-center gap-2 rounded-2xl border bg-card px-2 py-3.5 text-xs font-medium transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md', on ? 'border-primary bg-secondary/60 text-forest-deep shadow-md ring-2 ring-gold/50' : 'border-border text-foreground/80')}>
-                <span className={cn('grid h-11 w-11 place-items-center rounded-full transition', on ? 'bg-primary text-gold' : 'bg-secondary text-primary group-hover:bg-primary/10')}><SpeciesIcon name={name} className="h-7 w-7" /></span>
+                className={cn('group flex flex-col items-center gap-2 rounded-2xl border bg-card px-2 py-3.5 text-xs font-medium transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md', on ? 'border-primary bg-secondary/60 text-forest-deep shadow-md ring-2 ring-coral/50' : 'border-border text-foreground/80')}>
+                <span className={cn('grid h-11 w-11 place-items-center rounded-full transition', on ? 'bg-primary text-coral' : 'bg-secondary text-primary group-hover:bg-primary/10')}><SpeciesIcon name={name} className="h-7 w-7" /></span>
                 <span className="w-full truncate">{name}</span>
               </button>
             );
@@ -115,7 +115,7 @@ function StepSlot({ date, setDate, slot, setSlot, errors }: { date?: Date; setDa
             const past = !!date && isSameDay(date, now) && h * 60 + m <= now.getHours() * 60 + now.getMinutes();
             const full = !!date && taken.includes(new Date(new Date(date).setHours(h, m, 0, 0)).toISOString());
             return (
-              <button type="button" key={s.id} disabled={!date || past || full} onClick={() => setSlot(s.id)} className={cn('rounded-2xl border px-3 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40', slot === s.id ? 'border-primary bg-primary text-primary-foreground shadow-lg ring-2 ring-gold/50' : 'border-border bg-card hover:border-primary/50')}>
+              <button type="button" key={s.id} disabled={!date || past || full} onClick={() => setSlot(s.id)} className={cn('rounded-2xl border px-3 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40', slot === s.id ? 'border-primary bg-primary text-primary-foreground shadow-lg ring-2 ring-coral/50' : 'border-border bg-card hover:border-primary/50')}>
                 {s.label}{full && <span className="block text-[10px] font-normal uppercase tracking-wider">Booked</span>}
               </button>
             );

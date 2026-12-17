@@ -5,7 +5,7 @@ import {
   Customer, Pet, Appointment, Notification, Service, GalleryImage, Faq, Testimonial, Holiday, Staff, SiteSettings, TimeSlot,
 } from './models.js';
 import { HttpError, requireStaff, checkCredentials, startSession, endSession, currentAdmin } from './auth.js';
-import { DEFAULT_SETTINGS, SETTING_KEYS } from './defaults.js';
+import { DEFAULT_SETTINGS, SETTING_KEYS, LEGACY_DEFAULTS } from './defaults.js';
 import { emailNewRequest, emailStatusChange } from './mail.js';
 
 /* ---------- helpers ---------- */
@@ -107,6 +107,7 @@ P.getSiteContent = {
     ]);
     const s = { ...DEFAULT_SETTINGS };
     if (settings) for (const k of SETTING_KEYS) { const v = settings[k]; if (v !== undefined && v !== null && v !== '') s[k] = v; }
+    for (const [k, old] of Object.entries(LEGACY_DEFAULTS)) if (old.includes(s[k])) s[k] = DEFAULT_SETTINGS[k];
     return {
       settings: s,
       services: services.map(toService),

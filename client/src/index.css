@@ -6,25 +6,25 @@
 
 @layer base {
   :root {
-    --background: 48 33% 97%;
+    --background: 45 46% 95%;
     --foreground: 154 9% 15%;
-    --muted: 130 22% 93%;
-    --muted-foreground: 154 6% 38%;
+    --muted: 127 20% 92%;
+    --muted-foreground: 145 6% 38%;
     --popover: 0 0% 100%;
     --popover-foreground: 154 9% 15%;
-    --border: 140 14% 86%;
-    --input: 140 14% 86%;
+    --border: 135 17% 86%;
+    --input: 135 17% 86%;
     --card: 0 0% 100%;
     --card-foreground: 154 9% 15%;
-    --primary: 160 54% 20%;
-    --primary-foreground: 48 33% 97%;
-    --secondary: 130 22% 89%;
-    --secondary-foreground: 162 56% 14%;
-    --accent: 130 22% 89%;
-    --accent-foreground: 162 56% 14%;
+    --primary: 169 54% 15%;
+    --primary-foreground: 45 46% 95%;
+    --secondary: 127 20% 92%;
+    --secondary-foreground: 169 57% 11%;
+    --accent: 152 33% 84%;
+    --accent-foreground: 169 57% 11%;
     --destructive: 0 74% 46%;
     --destructive-foreground: 210 40% 98%;
-    --ring: 160 54% 20%;
+    --ring: 169 54% 15%;
     --radius: 1rem;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -41,8 +41,11 @@
     --chart-5: 27 87% 67%;
     --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
     --font-serif: 'Playfair Display', Georgia, serif;
-    --gold: 38 44% 59%;
-    --forest-deep: 162 56% 14%;
+    --coral: 7 82% 69%;
+    --mint: 152 33% 84%;
+    --peach: 22 60% 87%;
+    --sage: 127 20% 92%;
+    --forest-deep: 169 57% 11%;
     --shadow-opacity: 0.08;
     --shadow-rgb: 16 56 44;
     --font-mono: 'Courier New', monospace;

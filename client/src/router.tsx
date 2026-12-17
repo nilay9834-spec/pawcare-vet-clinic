@@ -32,6 +32,7 @@ export const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: 'intent',
+  scrollRestoration: true,
   defaultPendingMs: 300,
   defaultPendingComponent: Pending,
   defaultErrorComponent: Failed,

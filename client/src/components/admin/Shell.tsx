@@ -55,13 +55,13 @@ export function AdminShell({ children, staff }: { children: ReactNode; staff: { 
     <nav className="space-y-1 p-3">
       {NAV.map(([to, label, Icon]) => {
         const active = to === '/admin' ? path === '/admin' || path === '/admin/' : path.startsWith(to);
-        return <Link key={to} to={to} onClick={() => setOpen(false)} className={cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition', active ? 'bg-gold/20 text-background' : 'text-background/70 hover:bg-background/10 hover:text-background')}><Icon size={17} />{label}</Link>;
+        return <Link key={to} to={to} onClick={() => setOpen(false)} className={cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition', active ? 'bg-coral/20 text-background' : 'text-background/70 hover:bg-background/10 hover:text-background')}><Icon size={17} />{label}</Link>;
       })}
     </nav>
   );
   const side = (
     <div className="flex h-full flex-col bg-forest-deep">
-      <div className="flex items-center justify-between px-5 py-5"><span className="font-display text-xl text-background">Paw<i className="text-gold">care</i> <span className="text-xs not-italic text-background/50">Admin</span></span>
+      <div className="flex items-center justify-between px-5 py-5"><span className="font-display text-xl text-background">Paw<i className="text-coral">care</i> <span className="text-xs not-italic text-background/50">Admin</span></span>
         <button className="text-background lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button></div>
       <div className="flex-1 overflow-y-auto">{nav}</div>
       <div className="space-y-1 border-t border-background/10 p-3 text-sm">

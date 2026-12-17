@@ -16,7 +16,7 @@ export function Prices() {
         <Reveal delay={0.1} className="mt-14 grid gap-x-14 gap-y-8 rounded-[2rem] border border-border bg-card p-6 shadow-xl shadow-forest-deep/5 md:grid-cols-2 md:p-12">
           {groups.map(([c, list]) => (
             <div key={c}>
-              <p className="eyebrow text-gold">{c}</p>
+              <p className="eyebrow text-coral">{c}</p>
               <ul className="mt-2">
                 {list.map(p => (
                   <li key={p.id} className="flex items-baseline gap-3 border-b border-border py-4 last:border-b-0">
@@ -96,7 +96,7 @@ export function Reviews() {
           <Reveal className="flex items-center gap-6">
             {s.googleRating > 0 && <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-5 py-3">
               <GLogo /><span className="font-display text-3xl text-forest-deep">{s.googleRating}</span>
-              <span className="text-sm leading-tight text-muted-foreground"><span className="flex text-gold">{Array.from({ length: 5 }, (_, k) => <Star key={k} size={13} fill="currentColor" />)}</span>{s.googleReviewCount} reviews</span>
+              <span className="text-sm leading-tight text-muted-foreground"><span className="flex text-coral">{Array.from({ length: 5 }, (_, k) => <Star key={k} size={13} fill="currentColor" />)}</span>{s.googleReviewCount} reviews</span>
             </div>}
             <div className="hidden gap-2 md:flex">
               <button aria-label="Previous reviews" onClick={() => scroll(-1)} className="grid h-12 w-12 place-items-center rounded-full border border-border bg-card transition hover:bg-primary hover:text-primary-foreground"><ArrowLeft size={18} /></button>
@@ -108,7 +108,7 @@ export function Reviews() {
       <div ref={track} className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
         {reviews.map(r => (
           <figure key={r.id} className="flex w-[85%] shrink-0 snap-start flex-col rounded-[1.75rem] border border-border bg-card p-7 sm:w-[24rem]">
-            <div className="flex items-center justify-between"><span className="flex text-gold">{Array.from({ length: r.rating }, (_, j) => <Star key={j} size={16} fill="currentColor" />)}</span><GLogo /></div>
+            <div className="flex items-center justify-between"><span className="flex text-coral">{Array.from({ length: r.rating }, (_, j) => <Star key={j} size={16} fill="currentColor" />)}</span><GLogo /></div>
             <blockquote className="font-display mt-6 flex-1 text-xl leading-snug text-forest-deep">“{r.text}”</blockquote>
             <figcaption className="mt-8 flex items-center gap-3 border-t border-border pt-5">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-secondary font-medium text-primary">{r.name[0]}</span>
