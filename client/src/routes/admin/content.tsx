@@ -18,7 +18,7 @@ const faqQ = queryOptions({ queryKey: ['faqs', 'admin'], queryFn: () => adminLis
 const tQ = queryOptions({ queryKey: ['testimonials', 'admin'], queryFn: () => adminListTestimonials() });
 
 export const Route = createFileRoute('/admin/content')({
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(siteQuery), context.queryClient.ensureQueryData(faqQ), context.queryClient.ensureQueryData(tQ)]),
+  loader: ({ context }) => Promise.all([context.queryClient.fetchQuery({ ...siteQuery, staleTime: 0 }), context.queryClient.ensureQueryData(faqQ), context.queryClient.ensureQueryData(tQ)]),
   component: Content,
 });
 

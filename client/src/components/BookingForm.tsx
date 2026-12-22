@@ -153,7 +153,8 @@ export function BookingForm() {
   const next = () => { if (check(step)) setStep(step + 1); };
   const submit = () => {
     if (!check(2) || !date) return;
-    const slot = slots.find(s => s.id === slotId)!;
+    const slot = slots.find(s => s.id === slotId);
+    if (!slot) { setSlotId(''); setErrors({ timeSlot: 'Pick a time slot' }); return; }
     const [h, mm] = slot.startTime.split(':').map(Number);
     const when = new Date(date); when.setHours(h, mm, 0, 0);
     const data = { ...v, phone: v.phone, preferredDate: when.toISOString(), timeSlot: slot.label };
