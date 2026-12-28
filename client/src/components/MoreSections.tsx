@@ -3,32 +3,55 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Plus, Star, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSite } from '../lib/site';
-import { GALLERY_CATEGORIES, SERVICE_CATEGORIES, priceText } from '../lib/site-types';
+import { Link } from '@tanstack/react-router';
+import { DEFAULT_SETTINGS, GALLERY_CATEGORIES } from '../lib/site-types';
 import { Reveal, SectionHead } from './Sections';
 
-export function Prices() {
-  const { services } = useSite();
-  const groups = SERVICE_CATEGORIES.map(c => [c, services.filter(s => s.category === c)] as const).filter(([, l]) => l.length);
+export function OfferBanner() {
+  const { settings: s, services, gallery } = useSite();
+  // A copy saved by an older version of the site may not have these fields yet, so fall back to the defaults.
+  const v = (k: keyof typeof DEFAULT_SETTINGS) => String(s[k] || DEFAULT_SETTINGS[k] || '');
+  if (v('offerEnabled') === 'no') return null;
+  const img = s.offerImage || services.find(x => x.category === 'Grooming')?.imageUrl || gallery[0]?.imageUrl;
   return (
-    <section id="prices" className="bg-secondary/60 py-20 md:py-28">
-      <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <SectionHead center eyebrow="Transparent pricing" title={<>Clear, <em>honest</em> pricing.</>} intro="Published prices for our treatments, so you always know what to expect." />
-        <Reveal delay={0.1} className="mt-14 grid gap-x-14 gap-y-8 rounded-[2rem] border border-border bg-card p-6 shadow-xl shadow-forest-deep/5 md:grid-cols-2 md:p-12">
-          {groups.map(([c, list]) => (
-            <div key={c}>
-              <p className="eyebrow text-coral">{c}</p>
-              <ul className="mt-2">
-                {list.map(p => (
-                  <li key={p.id} className="flex items-baseline gap-3 border-b border-border py-4 last:border-b-0">
-                    <span className="text-[15px]">{p.title}</span><span className="flex-1 border-b border-dotted border-forest-deep/20" />
-                    <span className="font-display whitespace-nowrap text-xl text-forest-deep">{priceText(p)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+    <section aria-label="Special offer" className="px-5 pt-4 md:px-8 md:pt-8">
+      <Reveal className="mx-auto flex max-w-5xl flex-col items-center gap-6 overflow-hidden rounded-[2rem] bg-mint/70 p-6 sm:flex-row sm:gap-9 sm:p-8">
+        {img && <img src={img} alt="" loading="lazy" decoding="async" className="h-36 w-36 shrink-0 rounded-full object-cover shadow-lg sm:h-44 sm:w-44" />}
+        <div className="text-center sm:text-left">
+          <span className="inline-block rounded-full bg-primary px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground">{v('offerBadge')}</span>
+          <p className="font-display mt-3 text-4xl leading-none text-primary md:text-5xl">{v('offerHeadline')}</p>
+          <p className="font-display mt-2 text-xl text-forest-deep md:text-2xl">{v('offerTitle')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{v('offerSubtitle')}</p>
+          <a href="#contact" className="group mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[0.95rem] font-medium text-primary-foreground transition hover:bg-forest-deep">
+            {v('offerButton')} <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+          </a>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+export function Articles() {
+  const { articles } = useSite();
+  if (!articles.length) return null;
+  return (
+    <section id="tips" className="py-16 md:py-24">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <SectionHead eyebrow="Pet care tips & articles" title={<>Keep your pet <em className="text-coral">happy &amp; healthy.</em></>} />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {articles.slice(0, 6).map((a, k) => (
+            <Reveal key={a.id} delay={(k % 3) * 0.07} className="h-full">
+              <Link to="/blog/$slug" params={{ slug: a.slug }} className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-card transition duration-500 hover:-translate-y-1 hover:shadow-lg hover:shadow-coffee/10">
+                {a.imageUrl && <div className="aspect-[4/3] overflow-hidden"><img src={a.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>}
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-lg leading-snug text-forest-deep">{a.title}</h3>
+                  {a.excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{a.excerpt}</p>}
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-primary">Read more <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
+                </div>
+              </Link>
+            </Reveal>
           ))}
-        </Reveal>
-        <p className="mt-6 text-center text-sm text-muted-foreground">Demo pricing. Final cost may vary with your pet's size and condition. All prices in INR.</p>
+        </div>
       </div>
     </section>
   );
@@ -47,7 +70,7 @@ export function Gallery() {
   }, [open, list.length]);
   if (!gallery.length) return null;
   return (
-    <section id="gallery" className="py-20 md:py-28">
+    <section id="gallery" className="py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <SectionHead center eyebrow="Gallery" title={<>Inside <em>our clinic.</em></>} />
         <div role="tablist" className="no-scrollbar mt-10 flex gap-2 overflow-x-auto pb-2 sm:justify-center">
@@ -89,7 +112,7 @@ export function Reviews() {
   const scroll = (d: number) => track.current?.scrollBy({ left: d * (track.current.clientWidth * 0.8), behavior: 'smooth' });
   if (!reviews.length) return null;
   return (
-    <section id="reviews" className="overflow-hidden bg-secondary/60 py-20 md:py-28">
+    <section id="reviews" className="overflow-hidden bg-secondary/60 py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <SectionHead eyebrow="Google reviews" title={<>Kind words from <em>pet parents.</em></>} />
@@ -126,7 +149,7 @@ export function Faq() {
   const { faqs } = useSite();
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="py-20 md:py-28">
+    <section id="faq" className="py-16 md:py-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-12">
         <div className="lg:col-span-5"><SectionHead eyebrow="FAQ" title={<>Questions, <em>answered.</em></>} intro="Can't find what you're looking for? Call or WhatsApp us and our team will help." /></div>
         <div className="lg:col-span-7">

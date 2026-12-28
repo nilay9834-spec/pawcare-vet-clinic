@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { getSiteContent, type SiteContent } from '@/lib/api';
 import snapshot from './snapshot.json';
@@ -26,6 +27,10 @@ export const siteQuery = queryOptions({
   initialData: savedContent,
   initialDataUpdatedAt: 0, // treat the saved copy as old, so live data is fetched straight away
 });
-export const useSite = () => useSuspenseQuery(siteQuery).data;
+export const useSite = (): SiteContent => {
+  const data = useSuspenseQuery(siteQuery).data;
+  // A copy saved by an older version of the site may lack newer fields.
+  return useMemo(() => (data.articles ? data : { ...data, articles: [] }), [data]);
+};
 
 export type { SiteContent };

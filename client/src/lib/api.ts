@@ -48,7 +48,9 @@ export type SiteContent = {
   slots: { id: string; label: string; startTime: string }[];
   /** Start times (ISO) already approved for another visit, so they can be greyed out. */
   taken: string[];
+  articles: Article[];
 };
+export type Article = { id: string; slug: string; title: string; excerpt: string; content: string; imageUrl: string };
 type Customer = { id: string; name: string; phone: string; email: string; address: string; notes: string; createdAt: string; petCount: number; visitCount: number };
 type Pet = { id: string; name: string; species: string; breed: string; age: string; sex: string; weightKg: number | null; medicalNotes: string; ownerId: string };
 
@@ -65,6 +67,8 @@ export const appointmentSchema = z.object({
   service: z.string().min(1, { error: 'Pick a service' }),
   preferredDate: z.string().min(1, { error: 'Pick a date' }),
   message: z.string().max(1000).optional(),
+  waUpdates: z.boolean().optional(),
+  waOffers: z.boolean().optional(),
 });
 
 export const getSiteContent = () => call<SiteContent>('getSiteContent');
@@ -147,3 +151,22 @@ export const deleteHoliday = rpc<unknown, Id>('deleteHoliday');
 export const listStaff = rpc<{ id: string; email: string; name: string; role: string; active: boolean }[]>('listStaff');
 export const saveStaff = rpc<unknown, { id?: string; email: string; name?: string; role: 'Admin' | 'Staff'; active: boolean }>('saveStaff');
 export const deleteStaff = rpc<unknown, Id>('deleteStaff');
+
+/* ---------- admin: WhatsApp ---------- */
+
+export type WhatsAppStatus = {
+  mode: 'live' | 'dry_run' | 'off';
+  templates: { booking: string; review: string; offer: string };
+  offerText: string; offerTerms: string; reviewLink: string;
+  optedUpdates: number; optedOffers: number;
+  log: { id: string; template: string; category: string; status: string; error: string; phone: string; at: string }[];
+};
+export const getWhatsAppStatus = rpc<WhatsAppStatus>('getWhatsAppStatus');
+export const saveWhatsAppOffer = rpc<unknown, { offerText: string; offerTerms: string }>('saveWhatsAppOffer');
+export const runWhatsAppNow = rpc<{ review?: number; offer?: number; failed?: number; skipped?: string; error?: string }>('runWhatsAppNow');
+
+/* ---------- admin: articles ---------- */
+
+export const adminListArticles = rpc<(Article & { published: boolean; sortOrder: number })[]>('adminListArticles');
+export const saveArticle = rpc<unknown, { id?: string; title: string; excerpt?: string; content: string; imageUrl?: string; published: boolean; sortOrder?: number }>('saveArticle');
+export const deleteArticle = rpc<unknown, { id: string }>('deleteArticle');

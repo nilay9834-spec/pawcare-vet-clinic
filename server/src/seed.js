@@ -3,7 +3,7 @@
 // (set AUTO_SEED=false to turn that off). Everything can be edited later in the admin panel.
 import mongoose from 'mongoose';
 import { pathToFileURL } from 'node:url';
-import { Service, GalleryImage, Faq, SiteSettings, TimeSlot } from './models.js';
+import { Service, GalleryImage, Faq, SiteSettings, TimeSlot, Article } from './models.js';
 import { DEFAULT_SETTINGS } from './defaults.js';
 
 // Demo pictures from the original site. They are hosted by Fillout (the service Zite used), so they show up
@@ -80,10 +80,102 @@ export async function seedSlotsOnce() {
   await SiteSettings.updateOne({ label: 'Main' }, { $set: { slotsSeeded: true } });
 }
 
+
+const A = {
+  dog: 'https://images.fillout.com/963106/j7w1bytrou/generated-images/dkrCJT3pwEkXFuREP6PgqZ/img_Y3DScYO6Rt6tGrJ4.jpg',
+  cat: 'https://images.fillout.com/963106/j7w1bytrou/generated-images/1HcibhBVrz18JwYbd6Yscb/img_NydB2DP6nOw82DpX.jpg',
+  heat: 'https://images.fillout.com/963106/j7w1bytrou/generated-images/5HWdAA3WB5bFakngqadwLZ/img_90SOo9Uc78e4FBgk.jpg',
+};
+const ARTICLES = [
+  {
+    title: 'Essential Vaccination Schedule for Dogs', imageUrl: A.dog, sortOrder: 0,
+    excerpt: 'When puppies need their first shots, which boosters follow, and what to expect as an adult dog.',
+    content: `Vaccines are one of the simplest ways to protect your dog from serious, sometimes fatal, infections. The right schedule depends on your dog's age, health and surroundings, so treat this as a general guide and let your veterinarian plan the exact dates.
+
+## Puppies
+- The first vaccine is usually given at 6 to 8 weeks of age.
+- Boosters follow every 3 to 4 weeks until about 16 weeks, so protection builds up safely.
+- Core vaccines protect against diseases such as distemper, parvovirus and infectious hepatitis.
+- The anti-rabies vaccine is usually given from around 12 weeks of age.
+
+## Adult dogs
+- A yearly booster keeps protection strong. Some vaccines can be given less often, and your veterinarian will tell you which.
+- Keep every vaccination record safe. Boarding, grooming and travel often ask to see it.
+
+## Good to know
+- Keep a young puppy away from unvaccinated dogs and public spaces until the course is complete.
+- Tell us if your dog has been unwell, is on medication, or had a reaction before.
+- Mild tiredness for a day is common after a vaccine. Facial swelling, repeated vomiting or difficulty breathing needs a vet straight away.
+
+At your first visit we will check your puppy, answer your questions and set up a schedule you can follow with confidence.`,
+  },
+  {
+    title: 'Top 5 Tips for a Healthy Cat Diet', imageUrl: A.cat, sortOrder: 1,
+    excerpt: 'Five simple habits that keep your cat lean, hydrated and healthy for years.',
+    content: `Cats are strict carnivores, which means what goes into the bowl matters a great deal. These five habits make the biggest difference.
+
+## 1. Choose a complete, high-protein diet
+Pick a food labelled complete and balanced for your cat's life stage (kitten, adult or senior). Cats need animal protein, so a food made mostly of grains or fillers is a poor choice.
+
+## 2. Encourage water
+Many cats drink too little. Offer wet food as part of the diet, keep several bowls of fresh water around the house, or try a water fountain.
+
+## 3. Measure portions
+Extra weight raises the risk of diabetes and joint problems. Measure meals instead of leaving the bowl always full, and keep treats to a small part of the day's food.
+
+## 4. Know what to avoid
+- Onions and garlic
+- Chocolate
+- Grapes and raisins
+- Cow's milk, which upsets many cats' stomachs
+
+## 5. Check in regularly
+Weight changes, a poor appetite or a dull coat can be early signs of illness. Regular check-ups help us catch problems early.
+
+When you switch foods, do it gradually over 7 to 10 days by mixing the new food into the old, so your cat's stomach can adjust.`,
+  },
+  {
+    title: 'Summer Care Tips for Your Pet', imageUrl: A.heat, sortOrder: 2,
+    excerpt: 'How to keep dogs and cats cool through the hot Indore summer, and the signs of heatstroke to watch for.',
+    content: `Indore summers can get very hot, and pets feel it more than we do because they cannot sweat the way people do. A few habits keep them comfortable and safe.
+
+## Everyday habits
+- Walk your dog early in the morning or late in the evening, never in the afternoon sun.
+- Touch the pavement with the back of your hand for five seconds. If it is too hot for you, it is too hot for their paws.
+- Keep fresh, cool water available at all times, indoors and outdoors.
+- Provide shade and good airflow. A closed room with no ventilation can become dangerous.
+
+## Never leave a pet in a parked car
+The inside of a car heats up within minutes, even with the windows slightly open.
+
+## Take extra care with
+- Flat-faced breeds such as pugs and bulldogs
+- Puppies, kittens and older pets
+- Pets with thick coats or any heart or breathing problem
+
+## Signs of heatstroke
+Heavy panting, drooling, a bright red tongue, weakness, vomiting or collapse need immediate attention. Move your pet to shade, offer a little water, and cool them with room-temperature water on the body. Avoid ice-cold water. Then call us or come in straight away.
+
+If you are worried, call the clinic. We are happy to advise.`,
+  },
+];
+
+/** Adds three starter articles once (also on databases that already exist). Edit or delete them in the admin panel. */
+export async function seedArticlesOnce() {
+  const settings = await SiteSettings.findOne({ label: 'Main' });
+  if (!settings || settings.get('articlesSeeded')) return;
+  if (!(await Article.countDocuments())) {
+    await Article.insertMany(ARTICLES.map((a) => ({ ...a, slug: a.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), published: true })));
+    console.log('Added starter articles');
+  }
+  await SiteSettings.updateOne({ label: 'Main' }, { $set: { articlesSeeded: true } });
+}
+
 // `npm run seed` still works for running it by hand.
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log((await seedIfEmpty()) ? 'Seed finished.' : 'Database already set up, nothing added.');
   await seedSlotsOnce();
+  await seedArticlesOnce();
   await mongoose.disconnect();
 }

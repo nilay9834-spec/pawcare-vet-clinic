@@ -18,6 +18,8 @@ const tailwindConfig: Config = {
         mint: 'hsl(var(--mint))',
         peach: 'hsl(var(--peach))',
         sage: 'hsl(var(--sage))',
+        coffee: 'hsl(var(--coffee))',
+        'coffee-soft': 'hsl(var(--coffee-soft))',
         'forest-deep': 'hsl(var(--forest-deep))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

@@ -14,6 +14,25 @@ const empty = { phone: '', ownerName: '', email: '', petType: 'Dog', petName: ''
 type V = typeof empty;
 const box = (err?: string) => cn('mt-2 w-full rounded-2xl border bg-muted/40 px-4 py-3.5 text-[15px] outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/10', err ? 'border-destructive' : 'border-border');
 const lbl = 'block text-xs font-semibold uppercase tracking-wider text-foreground/80';
+const noConsent = { waUpdates: false, waOffers: false };
+
+function Consent({ c, setC }: { c: typeof noConsent; setC: (c: typeof noConsent) => void }) {
+  const row = 'flex items-start gap-3 rounded-2xl border border-border bg-muted/40 p-4 text-sm leading-snug';
+  return (
+    <fieldset className="mt-6 space-y-3">
+      <legend className="sr-only">WhatsApp messages</legend>
+      <label className={row}>
+        <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-primary" checked={c.waUpdates} onChange={e => setC({ ...c, waUpdates: e.target.checked })} />
+        <span><b>Send me my appointment updates on WhatsApp.</b><span className="block text-xs text-muted-foreground">Confirmations and a short follow-up after your visit.</span></span>
+      </label>
+      <label className={row}>
+        <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-primary" checked={c.waOffers} onChange={e => setC({ ...c, waOffers: e.target.checked })} />
+        <span><b>Send me occasional offers on WhatsApp.</b><span className="block text-xs text-muted-foreground">Optional. Reply STOP at any time to unsubscribe.</span></span>
+      </label>
+    </fieldset>
+  );
+}
+
 const Err = ({ e }: { e?: string }) => (e ? <span role="alert" className="mt-1.5 block text-xs text-destructive">{e}</span> : null);
 
 function Stepper({ step }: { step: number }) {
@@ -134,6 +153,7 @@ export function BookingForm() {
   const [slotId, setSlotId] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [booked, setBooked] = useState<Booked | null>(null);
+  const [consent, setConsent] = useState(noConsent);
   const set = (p: Partial<V>) => setV(x => ({ ...x, ...p }));
   const m = useMutation({ mutationFn: (data: ReturnType<typeof appointmentSchema.parse>) => requestAppointment({ data }), onError: e => toast.error(e.message) });
 
@@ -157,10 +177,10 @@ export function BookingForm() {
     if (!slot) { setSlotId(''); setErrors({ timeSlot: 'Pick a time slot' }); return; }
     const [h, mm] = slot.startTime.split(':').map(Number);
     const when = new Date(date); when.setHours(h, mm, 0, 0);
-    const data = { ...v, phone: v.phone, preferredDate: when.toISOString(), timeSlot: slot.label };
+    const data = { ...v, ...consent, phone: v.phone, preferredDate: when.toISOString(), timeSlot: slot.label };
     m.mutate(appointmentSchema.parse(data), { onSuccess: r => setBooked({ ...data, id: r.id, when }) });
   };
-  const reset = () => { setBooked(null); setV(empty); setDate(undefined); setSlotId(''); setStep(0); m.reset(); };
+  const reset = () => { setBooked(null); setConsent(noConsent); setV(empty); setDate(undefined); setSlotId(''); setStep(0); m.reset(); };
 
   if (booked) return <BookingSuccess b={booked} onAgain={reset} />;
   return (
@@ -171,7 +191,7 @@ export function BookingForm() {
       <div className="mt-6">
         {step === 0 && <StepOwner v={v} set={set} errors={errors} />}
         {step === 1 && <StepService v={v} set={set} errors={errors} />}
-        {step === 2 && <StepSlot date={date} setDate={setDate} slot={slotId} setSlot={setSlotId} errors={errors} />}
+        {step === 2 && <><StepSlot date={date} setDate={setDate} slot={slotId} setSlot={setSlotId} errors={errors} /><Consent c={consent} setC={setConsent} /></>}
       </div>
       <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-6">
         {step > 0 ? <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-medium transition hover:bg-muted"><ArrowLeft size={16} />Back</button> : <span className="text-xs text-muted-foreground">No payment needed now.</span>}

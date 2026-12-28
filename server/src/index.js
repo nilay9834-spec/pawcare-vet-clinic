@@ -7,7 +7,8 @@ import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { procedures } from './rpc.js';
 import { HttpError, requireStaff } from './auth.js';
-import { seedIfEmpty, seedSlotsOnce } from './seed.js';
+import { seedIfEmpty, seedSlotsOnce, seedArticlesOnce } from './seed.js';
+import { verifyWebhook, handleWebhook, cronHandler, startScheduler } from './whatsapp.js';
 
 const { MONGODB_URI, PORT = 4000, CLIENT_ORIGIN, NODE_ENV } = process.env;
 for (const key of ['MONGODB_URI', 'SESSION_SECRET', 'ADMIN_EMAIL', 'ADMIN_PASSWORD']) {
@@ -19,7 +20,7 @@ const app = express();
 app.set('trust proxy', 2);
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(express.json({ limit: '200kb' }));
+app.use(express.json({ limit: '200kb', verify: (req, _res, buf) => { req.rawBody = buf; } })); // rawBody lets us check Meta's webhook signature
 app.use(cookieParser());
 if (CLIENT_ORIGIN) app.use(cors({ origin: CLIENT_ORIGIN.split(',').map((s) => s.trim()), credentials: true }));
 
@@ -46,6 +47,11 @@ app.post('/api/:name', async (req, res) => {
   }
 });
 
+// WhatsApp: Meta calls the webhook (delivery status, STOP replies); a timer or n8n can call /cron/whatsapp with the secret.
+app.get('/webhooks/whatsapp', verifyWebhook);
+app.post('/webhooks/whatsapp', handleWebhook);
+app.all('/cron/whatsapp', cronHandler);
+
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
 try {
@@ -58,5 +64,7 @@ try {
 if (process.env.AUTO_SEED !== 'false') {
   await seedIfEmpty().catch((e) => console.error('Starter content not added:', e.message));
   await seedSlotsOnce().catch((e) => console.error('Default time slots not added:', e.message));
+  await seedArticlesOnce().catch((e) => console.error('Starter articles not added:', e.message));
 }
+startScheduler();
 app.listen(PORT, () => console.log(`PawCare API listening on :${PORT} (${NODE_ENV || 'development'})`));

@@ -18,7 +18,7 @@ export function SectionLink({ id, home, className, onClick, children }: { id: st
 
 export function AnnouncementBar() {
   return (
-    <div className="bg-forest-deep text-background">
+    <div className="bg-coffee text-background">
       <p className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-4 py-2.5 text-center text-[10px] font-medium uppercase tracking-[0.22em] sm:text-[11px]">
         <PawPrint size={13} className="shrink-0 text-coral" aria-hidden />
         Compassionate veterinary care for your best friend
@@ -115,19 +115,19 @@ export function FloatingActions() {
 export function Footer({ home = true }: { home?: boolean }) {
   const { settings: s, services } = useSite();
   return (
-    <footer className="bg-forest-deep text-background">
+    <footer className="bg-coffee text-background">
       <div className="mx-auto max-w-7xl px-6 pt-16 md:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-primary px-7 py-9 md:flex-row md:items-center md:px-12">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-coffee-soft px-7 py-8 md:flex-row md:items-center md:px-12">
           <div>
-            <p className="eyebrow text-coral">Ready when you are</p>
-            <p className="font-display mt-2 text-3xl leading-tight md:text-4xl">More happy days, <em className="text-coral">together.</em></p>
+            <p className="eyebrow text-peach">Ready when you are</p>
+            <p className="font-display mt-2 text-2xl leading-tight md:text-3xl">More happy days, <em className="text-coral">together.</em></p>
           </div>
           <SectionLink id="contact" home={home} className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-coral px-7 py-4 font-medium text-forest-deep transition hover:bg-background">
             Book an Appointment <ArrowUpRight size={18} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </SectionLink>
         </div>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-12 md:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-12 md:px-8">
         <div className="md:col-span-4">
           <Wordmark light home={home} />
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-background/65">Compassionate, personal veterinary care for dogs, cats, birds and small pets in Indore.</p>
@@ -139,17 +139,17 @@ export function Footer({ home = true }: { home?: boolean }) {
           </div>
         </div>
         <div className="md:col-span-2">
-          <p className="eyebrow text-coral">Explore</p>
+          <p className="eyebrow text-peach">Explore</p>
           <ul className="mt-5 space-y-3 text-sm text-background/75">{NAV.map(([l, id]) => <li key={id}><SectionLink id={id} home={home} className="hover:text-background">{l}</SectionLink></li>)}</ul>
         </div>
         <div className="md:col-span-2">
-          <p className="eyebrow text-coral">Services</p>
+          <p className="eyebrow text-peach">Services</p>
           <ul className="mt-5 space-y-3 text-sm text-background/75">
             {services.slice(0, 6).map(sv => <li key={sv.id}><Link to="/services/$slug" params={{ slug: slugify(sv.title) }} className="hover:text-background">{sv.title}</Link></li>)}
           </ul>
         </div>
         <div className="space-y-4 text-sm text-background/75 md:col-span-4">
-          <p className="eyebrow text-coral">Visit and contact</p>
+          <p className="eyebrow text-peach">Visit and contact</p>
           {s.phone && <a href={telHref(s.phone)} className="flex gap-3 hover:text-background"><Phone size={16} className="mt-0.5 shrink-0" />{s.phone}</a>}
           {s.email && <a href={`mailto:${s.email}`} className="flex gap-3 hover:text-background"><Mail size={16} className="mt-0.5 shrink-0" />{s.email}</a>}
           {s.address && <a href={mapLink(s.mapQuery)} target="_blank" rel="noreferrer" className="flex gap-3 hover:text-background"><MapPin size={16} className="mt-0.5 shrink-0" />{s.address}</a>}

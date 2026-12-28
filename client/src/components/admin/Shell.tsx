@@ -3,7 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClientOnly } from '@tanstack/react-router';
 import { formatDistanceToNow } from 'date-fns';
-import { LayoutDashboard, CalendarCheck, CalendarDays, Users, PawPrint, Tags, Images, FileText, BarChart3, Settings, Bell, Menu, X, LogOut, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, CalendarCheck, CalendarDays, Users, PawPrint, Tags, Images, FileText, BarChart3, Settings, MessageCircle, Bell, Menu, X, LogOut, ExternalLink } from 'lucide-react';
 import { adminLogout } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
@@ -13,7 +13,7 @@ import { listNotifications, markNotificationsRead } from '@/lib/api';
 const NAV = [
   ['/admin', 'Dashboard', LayoutDashboard], ['/admin/appointments', 'Appointments', CalendarCheck], ['/admin/calendar', 'Calendar', CalendarDays],
   ['/admin/customers', 'Customers', Users], ['/admin/pets', 'Pets', PawPrint], ['/admin/services', 'Services & Pricing', Tags],
-  ['/admin/gallery', 'Image Gallery', Images], ['/admin/content', 'Website Content', FileText], ['/admin/analytics', 'Analytics', BarChart3], ['/admin/settings', 'Settings', Settings],
+  ['/admin/gallery', 'Image Gallery', Images], ['/admin/content', 'Website Content', FileText], ['/admin/analytics', 'Analytics', BarChart3], ['/admin/whatsapp', 'WhatsApp', MessageCircle], ['/admin/settings', 'Settings', Settings],
 ] as const;
 
 export const STATUS_STYLE: Record<string, string> = {

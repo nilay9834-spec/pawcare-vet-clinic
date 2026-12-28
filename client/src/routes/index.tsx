@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { MotionConfig } from 'framer-motion';
 import { AnnouncementBar, Header, FloatingActions, Footer } from '../components/Chrome';
 import { Hero, Trust, About, Doctor, Services, WhyUs, Journey } from '../components/Sections';
-import { Prices, Reviews, Faq, Gallery } from '../components/MoreSections';
+import { OfferBanner, Articles, Reviews, Faq, Gallery } from '../components/MoreSections';
 import { Booking, Location } from '../components/Contact';
 import { siteQuery } from '../lib/site';
 
@@ -32,7 +32,7 @@ function Page() {
       <AnnouncementBar />
       <Header />
       <main id="main">
-        <Hero /><Trust /><About /><Services /><WhyUs /><Doctor /><Journey /><Prices /><Gallery /><Reviews /><Faq /><Booking /><Location />
+        <Hero /><Trust /><About /><Services /><WhyUs /><Doctor /><Journey /><OfferBanner /><Articles /><Gallery /><Reviews /><Faq /><Booking /><Location />
       </main>
       <Footer />
       <FloatingActions />

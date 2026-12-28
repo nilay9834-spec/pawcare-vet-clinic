@@ -7,7 +7,7 @@ import { Reveal, SectionHead } from './Sections';
 export function Booking() {
   const { settings: s } = useSite();
   return (
-    <section id="contact" className="py-20 md:py-28">
+    <section id="contact" className="py-16 md:py-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHead eyebrow="Book an appointment" title={<>Let's take care of <em>them together.</em></>} intro="Tell us a little about your pet and pick a time that suits you. Our team will confirm your visit." />
@@ -25,12 +25,12 @@ export function Booking() {
 export function Location() {
   const { settings: s } = useSite();
   return (
-    <section id="visit" className="pb-20 md:pb-28">
+    <section id="visit" className="pb-16 md:pb-24">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <Reveal className="grid overflow-hidden rounded-[2rem] bg-forest-deep text-background lg:grid-cols-5">
+        <Reveal className="grid overflow-hidden rounded-[2rem] bg-coffee text-background lg:grid-cols-5">
           <div className="p-8 md:p-12 lg:col-span-2">
-            <p className="eyebrow flex items-center gap-3 text-coral"><span className="h-px w-8 bg-coral" />Visit the clinic</p>
-            <h2 className="font-display mt-5 text-4xl md:text-5xl">Sudama Nagar, <em className="text-coral">Indore.</em></h2>
+            <p className="eyebrow flex items-center gap-3 text-peach"><span className="h-px w-8 bg-coral" />Visit the clinic</p>
+            <h2 className="font-display mt-4 text-3xl md:text-4xl">Sudama Nagar, <em className="text-coral">Indore.</em></h2>
             <ul className="mt-8 space-y-5 text-background/80">
               <li className="flex gap-4"><MapPin size={18} className="mt-1 shrink-0 text-coral" />{s.address}</li>
               <li className="flex gap-4"><Clock size={18} className="mt-1 shrink-0 text-coral" />{s.openingHours}</li>

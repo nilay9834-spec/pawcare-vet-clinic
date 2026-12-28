@@ -64,8 +64,8 @@ function Detail({ svc }: { svc: ReturnType<typeof useSite>['services'][number] }
               <Link to="/" className="hover:text-primary">Home</Link><span>/</span>
               <Link to="/" hash="services" className="hover:text-primary">Services</Link><span>/</span><span className="text-primary">{svc.category}</span>
             </nav>
-            <h1 className="font-display mt-6 text-5xl leading-[1.04] text-forest-deep sm:text-6xl xl:text-7xl">{svc.title}</h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-foreground/70">{svc.description}</p>
+            <h1 className="font-display mt-5 text-4xl leading-[1.08] text-forest-deep sm:text-5xl xl:text-6xl">{svc.title}</h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-foreground/70 md:text-lg">{svc.description}</p>
             <p className="mt-6 inline-flex items-baseline gap-2 rounded-full bg-peach px-5 py-2"><span className="text-xs uppercase tracking-widest text-forest-deep/70">Price</span><span className="font-display text-2xl text-forest-deep">{priceText(svc)}</span></p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to="/" hash="contact" className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 font-medium text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-forest-deep">
@@ -86,7 +86,7 @@ function Detail({ svc }: { svc: ReturnType<typeof useSite>['services'][number] }
 
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-4xl px-5 text-center md:px-8">
-          <Reveal><p className="font-display text-2xl leading-snug text-forest-deep md:text-3xl">{info.intro}</p></Reveal>
+          <Reveal><p className="font-display text-xl leading-snug text-forest-deep md:text-2xl">{info.intro}</p></Reveal>
         </div>
         <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-3 md:px-8">
           {info.benefits.map((b, k) => (
@@ -99,11 +99,11 @@ function Detail({ svc }: { svc: ReturnType<typeof useSite>['services'][number] }
         </div>
       </section>
 
-      <section className="bg-forest-deep py-20 text-background md:py-28">
+      <section className="bg-coffee py-16 text-background md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <Reveal className="max-w-2xl">
-            <p className="eyebrow flex items-center gap-3 text-coral"><span className="h-px w-8 bg-coral" />What to expect</p>
-            <h2 className="font-display mt-5 text-4xl leading-[1.08] md:text-5xl">Your visit, <em className="text-coral">step by step.</em></h2>
+            <p className="eyebrow flex items-center gap-3 text-peach"><span className="h-px w-8 bg-coral" />What to expect</p>
+            <h2 className="font-display mt-4 text-3xl leading-[1.12] md:text-4xl">Your visit, <em className="text-coral">step by step.</em></h2>
           </Reveal>
           <div className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
             {info.expect.map((e, k) => (
@@ -117,7 +117,7 @@ function Detail({ svc }: { svc: ReturnType<typeof useSite>['services'][number] }
         </div>
       </section>
 
-      <section className="py-20 md:py-28">
+      <section className="py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-5 md:px-8">
           <SectionHead center eyebrow="Good to know" title={<>Questions, <em className="text-coral">answered.</em></>} />
           <div className="mt-12 space-y-3">
@@ -134,7 +134,7 @@ function Detail({ svc }: { svc: ReturnType<typeof useSite>['services'][number] }
       </section>
 
       {related.length > 0 && (
-        <section className="bg-card/60 py-20 md:py-28">
+        <section className="bg-card/60 py-16 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <SectionHead eyebrow="Related services" title={<>You may also <em className="text-coral">need.</em></>} />
             <div className="mt-12 grid gap-5 md:grid-cols-3">

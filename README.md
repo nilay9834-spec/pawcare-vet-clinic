@@ -76,3 +76,6 @@ The website, doctor and gallery pictures that appear after the first start are t
 - New requests appear in the admin panel, but there is no automatic email/WhatsApp alert yet.
 - "Digital vaccine card" is mentioned on the website but not built.
 - Login is one shared admin account; the Staff list is a record only.
+
+## WhatsApp automation
+See `WHATSAPP.md` for the templates, settings and addresses.

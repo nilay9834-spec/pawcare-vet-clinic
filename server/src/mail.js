@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS } from './defaults.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function whenText(date, slot) {
+export function whenText(date, slot) {
   const d = new Date(date);
   const opts = { timeZone: 'Asia/Kolkata' };
   const day = d.toLocaleDateString('en-IN', { ...opts, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });

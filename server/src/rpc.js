@@ -2,11 +2,12 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { v2 as cloudinary } from 'cloudinary';
 import {
-  Customer, Pet, Appointment, Notification, Service, GalleryImage, Faq, Testimonial, Holiday, Staff, SiteSettings, TimeSlot,
+  Customer, Pet, Appointment, Notification, MessageLog, Service, GalleryImage, Faq, Testimonial, Holiday, Staff, SiteSettings, TimeSlot, Article,
 } from './models.js';
 import { HttpError, requireStaff, checkCredentials, startSession, endSession, currentAdmin } from './auth.js';
 import { DEFAULT_SETTINGS, SETTING_KEYS, LEGACY_DEFAULTS } from './defaults.js';
 import { emailNewRequest, emailStatusChange } from './mail.js';
+import { sendBookingReceived, runAutomations, mode as waMode, templateNames as waTemplates } from './whatsapp.js';
 
 /* ---------- helpers ---------- */
 
@@ -95,7 +96,7 @@ P.getSiteContent = {
   access: 'public',
   async run() {
     const today = new Date().toISOString().slice(0, 10);
-    const [settings, services, gallery, faqs, reviews, holidays, slots, booked] = await Promise.all([
+    const [settings, services, gallery, faqs, reviews, holidays, slots, booked, articles] = await Promise.all([
       SiteSettings.findOne({ label: 'Main' }).lean(),
       Service.find({ published: true }).sort(bySort).limit(200).lean(),
       GalleryImage.find({ published: true }).sort(bySort).limit(200).lean(),
@@ -104,6 +105,7 @@ P.getSiteContent = {
       Holiday.find({ date: { $gte: today } }).sort({ date: 1 }).limit(50).lean(),
       TimeSlot.find({ active: true }).sort({ sortOrder: 1 }).limit(100).lean(),
       Appointment.find({ status: 'Approved', preferredDate: { $gte: new Date() } }).select('preferredDate').limit(500).lean(),
+      Article.find({ published: true }).sort({ sortOrder: 1, _id: -1 }).limit(24).lean(),
     ]);
     const s = { ...DEFAULT_SETTINGS };
     if (settings) for (const k of SETTING_KEYS) { const v = settings[k]; if (v !== undefined && v !== null && v !== '') s[k] = v; }
@@ -117,6 +119,7 @@ P.getSiteContent = {
       holidays: holidays.map((h) => ({ date: h.date ?? '', reason: h.reason ?? '' })),
       slots: slots.map((r) => ({ id: sid(r._id), label: r.label ?? '', startTime: r.startTime ?? '' })),
       taken: booked.map((b) => iso(b.preferredDate)),
+      articles: articles.map((r) => ({ id: sid(r._id), slug: r.slug ?? '', title: r.title ?? '', excerpt: r.excerpt ?? '', content: r.content ?? '', imageUrl: r.imageUrl ?? '' })),
     };
   },
 };
@@ -134,6 +137,8 @@ P.requestAppointment = {
     timeSlot: z.string().min(1).max(60),
     preferredDate: z.string().min(1),
     message: z.string().max(1000).optional(),
+    waUpdates: z.boolean().optional(),
+    waOffers: z.boolean().optional(),
   }),
   async run(data) {
     const when = new Date(data.preferredDate);
@@ -149,6 +154,13 @@ P.requestAppointment = {
     });
     await notify(`New request: ${data.petName} (${data.petType}) for ${data.service} at ${data.timeSlot} from ${data.ownerName}`, 'New', appt._id);
     emailNewRequest({ ...data, phone, preferredDate: when }).catch((e) => console.error('mail', e.message)); // not awaited: the visitor never waits for email
+    if (data.waUpdates || data.waOffers) {
+      await Customer.updateOne({ _id: customer._id }, clean({ waUpdatesOptIn: data.waUpdates ? true : undefined, waOffersOptIn: data.waOffers ? true : undefined, waOptInAt: new Date() }));
+    }
+    if (data.waUpdates) {
+      sendBookingReceived({ appointment: appt._id, customer: customer._id, ownerName: data.ownerName, petName: data.petName, preferredDate: when, timeSlot: data.timeSlot, phone })
+        .catch((e) => console.error('whatsapp', e.message));
+    }
     return { id: sid(appt._id) };
   },
 };
@@ -503,6 +515,70 @@ P.deleteStaff = {
     return remove(Staff, d);
   },
 };
+
+/* ----- WhatsApp automation (admin) ----- */
+
+P.getWhatsAppStatus = {
+  access: 'staff',
+  async run() {
+    const [doc, updates, offers, rows] = await Promise.all([
+      SiteSettings.findOne({ label: 'Main' }).lean(),
+      Customer.countDocuments({ waUpdatesOptIn: true }),
+      Customer.countDocuments({ waOffersOptIn: true }),
+      MessageLog.find().sort({ createdAt: -1 }).limit(60).lean(),
+    ]);
+    return {
+      mode: waMode(), templates: waTemplates(),
+      offerText: doc?.waOfferText ?? '', offerTerms: doc?.waOfferTerms ?? '', reviewLink: doc?.googleReviewsUrl ?? '',
+      optedUpdates: updates, optedOffers: offers,
+      log: rows.map((r) => ({ id: sid(r._id), template: r.template ?? '', category: r.category ?? '', status: r.status ?? '', error: r.error ?? '', phone: `••••${String(r.phone ?? '').slice(-4)}`, at: iso(r.createdAt) })),
+    };
+  },
+};
+P.saveWhatsAppOffer = {
+  access: 'staff',
+  input: z.object({ offerText: z.string().trim().max(120), offerTerms: z.string().trim().max(120) }),
+  async run(d) {
+    const oneLine = (t) => t.replace(/\s+/g, ' ');
+    await SiteSettings.findOneAndUpdate({ label: 'Main' }, { $set: { waOfferText: oneLine(d.offerText), waOfferTerms: oneLine(d.offerTerms) }, $setOnInsert: { label: 'Main' } }, { upsert: true });
+    return { ok: true };
+  },
+};
+P.runWhatsAppNow = { access: 'staff', async run() { return runAutomations(); } };
+
+/* ----- articles (pet care tips) ----- */
+
+const slugOf = (t) => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'article';
+async function uniqueSlug(title) {
+  const base = slugOf(title);
+  for (let n = 1; n < 50; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    if (!(await Article.exists({ slug }))) return slug;
+  }
+  return `${base}-${Date.now()}`;
+}
+P.adminListArticles = {
+  access: 'staff',
+  async run() {
+    const rows = await Article.find().sort({ sortOrder: 1, _id: -1 }).limit(200).lean();
+    return rows.map((r) => ({ id: sid(r._id), slug: r.slug ?? '', title: r.title ?? '', excerpt: r.excerpt ?? '', content: r.content ?? '', imageUrl: r.imageUrl ?? '', published: Boolean(r.published), sortOrder: r.sortOrder ?? 0 }));
+  },
+};
+P.saveArticle = {
+  access: 'staff',
+  input: z.object({
+    id: z.string().optional(), title: z.string().trim().min(1, 'Title is required').max(140),
+    excerpt: z.string().trim().max(220).optional(), content: z.string().trim().min(1, 'Write the article text').max(20000),
+    imageUrl: z.string().optional(), published: z.boolean(), sortOrder: z.number().optional(),
+  }),
+  async run(d) {
+    const { id, ...rest } = d;
+    if (id) { await upsert(Article, { id, ...rest, imageUrl: d.imageUrl ?? '' }); return { ok: true }; } // the web address (slug) never changes after publishing
+    await Article.create(clean({ ...rest, slug: await uniqueSlug(d.title), imageUrl: d.imageUrl || undefined }));
+    return { ok: true };
+  },
+};
+P.deleteArticle = { access: 'staff', input: idOnly, run: (d) => remove(Article, d) };
 
 /* ----- booking time slots (one hour each) ----- */
 

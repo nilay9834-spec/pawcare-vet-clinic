@@ -8,6 +8,8 @@ export const Customer = model('Customer', new Schema({
   name: { type: String, required: true, trim: true },
   phone: { type: String, required: true, unique: true, index: true },
   email: String, address: String, notes: String,
+  // WhatsApp consent: ticked by the customer in the booking form, cleared when they reply STOP.
+  waUpdatesOptIn: { type: Boolean, default: false }, waOffersOptIn: { type: Boolean, default: false }, waOptInAt: Date,
 }, opts));
 
 export const Pet = model('Pet', new Schema({
@@ -65,3 +67,19 @@ export const Staff = model('Staff', new Schema({
 
 // One document (label: 'Main') holding the editable homepage, doctor and contact details.
 export const SiteSettings = model('SiteSettings', new Schema({ label: { type: String, unique: true } }, { strict: false, ...opts }));
+
+// One row per WhatsApp message we try to send. The unique index on (appointment, template) stops duplicates.
+const waLog = new Schema({
+  template: String, category: String, phone: String, status: { type: String, default: 'queued' },
+  waMessageId: { type: String, index: true }, error: String, sentAt: Date,
+  customer: { type: Schema.Types.ObjectId, ref: 'Customer', index: true },
+  appointment: { type: Schema.Types.ObjectId, ref: 'Appointment' },
+}, opts);
+waLog.index({ appointment: 1, template: 1 }, { unique: true, partialFilterExpression: { appointment: { $type: 'objectId' } } });
+export const MessageLog = model('MessageLog', waLog);
+
+export const Article = model('Article', new Schema({
+  title: { type: String, required: true }, slug: { type: String, unique: true, index: true },
+  excerpt: String, content: String, imageUrl: String,
+  published: { type: Boolean, default: true }, sortOrder: { type: Number, default: 0 },
+}, opts));

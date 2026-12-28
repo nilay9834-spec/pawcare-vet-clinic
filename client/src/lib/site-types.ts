@@ -4,6 +4,7 @@ export type SiteSettings = {
   phone: string; whatsAppNumber: string; email: string; address: string; openingHours: string; mapQuery: string;
   googleRating: number; googleReviewCount: number; googleReviewsUrl: string; instagramUrl: string; facebookUrl: string;
   logoUrl: string; brandName: string; brandTagline: string;
+  offerEnabled: string; offerBadge: string; offerHeadline: string; offerTitle: string; offerSubtitle: string; offerButton: string; offerImage: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -13,6 +14,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   phone: '', whatsAppNumber: '', email: '', address: '', openingHours: '', mapQuery: 'Indore',
   googleRating: 0, googleReviewCount: 0, googleReviewsUrl: '', instagramUrl: '', facebookUrl: '',
   logoUrl: '', brandName: 'PawCare', brandTagline: 'Veterinary Clinic · Indore',
+  offerEnabled: 'yes', offerBadge: 'Special Offer', offerHeadline: '50% OFF', offerTitle: 'Pet Grooming Service', offerSubtitle: 'For our valued customers', offerButton: 'Book Now', offerImage: '',
 };
 
 export const SERVICE_CATEGORIES = ['Consultation', 'Preventive', 'Grooming', 'Dental', 'Surgery', 'Diagnostics'] as const;
